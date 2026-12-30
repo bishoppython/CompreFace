@@ -75,6 +75,7 @@ class ModelServiceTest {
     private final SubjectRepository subjectRepositry;
     private final ModelStatisticRepository statisticRepository;
     private final JdbcTemplate jdbcTemplate;
+    private final FaceDataCleaner faceDataCleaner;
 
     private AuthorizationManager authManager;
 
@@ -89,6 +90,7 @@ class ModelServiceTest {
         modelMapper = mock(MlModelMapper.class);
         imgRepository = mock(ImgRepository.class);
         statisticRepository = mock(ModelStatisticRepository.class);
+        faceDataCleaner = mock(FaceDataCleaner.class);
 
         modelService = new ModelService(
                 modelRepositoryMock,
@@ -100,7 +102,8 @@ class ModelServiceTest {
                 modelCloneService,
                 modelMapper,
                 imgRepository,
-                statisticRepository
+                statisticRepository,
+                faceDataCleaner
         );
     }
 
@@ -416,7 +419,10 @@ class ModelServiceTest {
         modelService.deleteModel(APPLICATION_GUID, MODEL_GUID, USER_ID);
 
         verify(modelRepositoryMock).findByGuid(anyString());
-        verify(modelRepositoryMock).deleteById(anyLong());
+        // face data must be removed before the model row, otherwise the cascade orphans the images
+        val inOrder = inOrder(faceDataCleaner, modelRepositoryMock);
+        inOrder.verify(faceDataCleaner).deleteFaceDataByApiKey(modelKey);
+        inOrder.verify(modelRepositoryMock).deleteById(MODEL_ID);
         verify(authManager).verifyReadPrivilegesToApp(user, app);
         verify(authManager).verifyAppHasTheModel(APPLICATION_GUID, model);
         verify(authManager).verifyWritePrivilegesToApp(user, app);

@@ -26,6 +26,7 @@ import com.exadel.frs.dto.UserRoleUpdateDto;
 import com.exadel.frs.exception.InsufficientPrivilegesException;
 import com.exadel.frs.exception.NameIsNotUniqueException;
 import com.exadel.frs.exception.UserAlreadyHasAccessToAppException;
+import com.exadel.frs.commonservice.repository.ModelRepository;
 import com.exadel.frs.repository.AppRepository;
 import com.exadel.frs.service.AppService;
 import com.exadel.frs.service.UserService;
@@ -68,6 +69,12 @@ class AppServiceTest {
 
     @Mock
     private UserService userServiceMock;
+
+    @Mock
+    private ModelRepository modelRepositoryMock;
+
+    @Mock
+    private FaceDataCleaner faceDataCleanerMock;
 
     @InjectMocks
     private AppService appService;

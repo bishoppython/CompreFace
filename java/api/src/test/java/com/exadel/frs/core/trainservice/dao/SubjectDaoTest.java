@@ -88,7 +88,8 @@ class SubjectDaoTest extends EmbeddedPostgreSQLTest {
         // no embeddings
         assertThat(embeddingRepository.findBySubjectId(subject.getId())).isEmpty();
         // no images
-        assertThat(imgRepository.getImgByEmbeddingId(subject.getApiKey(), embedding.getId())).isEmpty();
+        // look the image up by its own id: going through the deleted embedding is always empty
+        assertThat(imgRepository.findById(embedding.getImg().getId())).isEmpty();
         // no subject
         assertThat(subjectRepository.findById(subject.getId())).isEmpty();
     }
@@ -105,7 +106,8 @@ class SubjectDaoTest extends EmbeddedPostgreSQLTest {
         // no embeddings
         assertThat(embeddingRepository.findBySubjectId(subject.getId())).isEmpty();
         // no images
-        assertThat(imgRepository.getImgByEmbeddingId(subject.getApiKey(), embedding.getId())).isEmpty();
+        // look the image up by its own id: going through the deleted embedding is always empty
+        assertThat(imgRepository.findById(embedding.getImg().getId())).isEmpty();
         // the subject doesn't exist anymore
         assertThat(subjectRepository.findById(subject.getId())).isEmpty();
     }
